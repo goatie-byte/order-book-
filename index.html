@@ -16,16 +16,18 @@ nav button{flex:1;padding:12px 4px;border:0;background:none;color:#cfe9ec;font:b
 nav button.on{color:#fff;border-bottom:4px solid #F2B84B}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}
 .card{background:#E3F1F1;border-radius:10px;padding:10px;text-align:center}
-.card.gold{background:#F2B84B}.card.wide{grid-column:span 2}
+.card.gold{background:#F2B84B}.card.green{background:#C6EFCE}.card.wide{grid-column:span 2}
 .card small{display:block;font-size:12px;font-weight:bold;color:#0F4C5C}
 .card b{font-size:26px;color:#0F4C5C}
 .pad{padding:0 10px 10px}
 input,select,textarea{width:100%;padding:12px;font:16px Arial;border:1px solid #b9d4d6;border-radius:8px;background:#fff;margin-bottom:10px}
 label{font-size:13px;font-weight:bold;color:#0F4C5C;display:block;margin-bottom:3px}
+.hint{font-size:12px;color:#4d6a70;margin:-6px 0 10px}
 .o{background:#fff;border:1px solid #d3e4e5;border-radius:10px;padding:10px 12px;margin-bottom:8px}
 .o .r{display:flex;justify-content:space-between;gap:8px}
 .o .n{font-weight:bold;font-size:16px}.o .s{color:#4d6a70;font-size:13px;margin-top:2px}
 .o .p{font-weight:bold;font-size:16px;white-space:nowrap}
+.o .m{font-size:13px;margin-top:4px;color:#0F4C5C}.o .m b{color:#006100}
 .chips{margin-top:8px;display:flex;gap:6px}
 .chip{border:0;border-radius:14px;padding:7px 12px;font:bold 13px Arial}
 .Yes{background:#C6EFCE;color:#006100}.No{background:#FFC983;color:#5C3200}.Partly{background:#BDDCF2;color:#1F4E79}
@@ -36,27 +38,28 @@ label{font-size:13px;font-weight:bold;color:#0F4C5C;display:block;margin-bottom:
 #sheet{display:none;position:fixed;inset:0;background:#0007;z-index:20;overflow:auto}
 #sheet>div{background:#fff;margin:24px 10px;padding:14px;border-radius:12px}
 #sheet h2{margin:0 0 12px;color:#0F4C5C}
-table{width:100%;border-collapse:collapse;background:#fff;font-size:14px}
-th{background:#1B7F8C;color:#fff;padding:9px 4px}td{padding:9px 6px;border-bottom:1px solid #d3e4e5;text-align:right}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:13px;margin-bottom:6px}
+th{background:#1B7F8C;color:#fff;padding:9px 4px}td{padding:9px 5px;border-bottom:1px solid #d3e4e5;text-align:right}
 td:first-child,th:first-child{text-align:left}tr:nth-child(even) td{background:#f2f8f8}
 tr.t td{background:#F2B84B!important;font-weight:bold}
+h3{color:#0F4C5C;margin:18px 0 8px}
 .empty{text-align:center;color:#4d6a70;padding:30px 10px}
 #boot{text-align:center;color:#4d6a70;padding:80px 10px;font-size:18px}
-#login{display:none;min-height:100vh;align-items:center;justify-content:center;background:#0F4C5C;padding:20px}
+#loginbox{display:none;min-height:100vh;align-items:center;justify-content:center;background:#0F4C5C;padding:20px}
 .lg{background:#fff;border-radius:16px;padding:28px 20px;text-align:center;width:100%;max-width:360px}
 .lg h1{margin:0 0 8px;color:#0F4C5C;font-size:28px}
 .lg p{color:#4d6a70;font-size:15px;line-height:1.4;margin:0 0 20px}
 .lg img{width:84px;height:84px;border-radius:18px;margin-bottom:14px}
-#lerr{color:#a33;font-size:13px;margin:12px 0 0}
+#lerr{font-size:13px;margin:12px 0 0}
 </style></head><body>
 
 <div id="boot">Loading…</div>
 
-<div id="login"><div class="lg">
+<div id="loginbox"><div class="lg">
  <img src="icon-192.png" alt="">
  <h1>Order Book</h1>
  <p>Sign in with Google. Your orders are saved online, so they stay safe even if you change your phone.</p>
- <button class="btn" onclick="login()">Sign in with Google</button>
+ <button class="btn" id="lbtn" onclick="login()">Sign in with Google</button>
  <p id="lerr"></p>
 </div></div>
 
@@ -66,20 +69,23 @@ tr.t td{background:#F2B84B!important;font-weight:bold}
 
 <div id="p1">
  <div class="cards">
-  <div class="card"><small>Total orders</small><b id="c1"></b></div>
+  <div class="card"><small>Total orders so far</small><b id="c1"></b><small id="c1b" style="font-weight:normal;margin-top:2px"></small></div>
   <div class="card"><small>Total sales (Rs)</small><b id="c2"></b></div>
   <div class="card"><small>Money received (Rs)</small><b id="c3"></b></div>
   <div class="card gold"><small>Still to collect (Rs)</small><b id="c4"></b></div>
-  <div class="card wide"><small>Waiting for delivery</small><b id="c5"></b></div>
+  <div class="card green"><small>Total profit (Rs)</small><b id="c6"></b></div>
+  <div class="card"><small>Waiting for delivery</small><b id="c5"></b></div>
  </div>
- <div class="pad"><input id="q" placeholder="Search name, Instagram or item" oninput="list()"><div id="list"></div></div>
+ <div class="pad"><input id="q" placeholder="Search order #, name, Instagram, item or notes" oninput="list()"><div id="cnt" class="hint" style="margin:0 0 8px"></div><div id="olist"></div></div>
  <button class="fab" onclick="openForm()">+ Add order</button>
 </div>
 
 <div id="p2" style="display:none"><div class="pad" style="padding-top:12px">
  <label>Year</label><input id="yr" type="number" inputmode="numeric" oninput="monthly()">
- <table><thead><tr><th>Month</th><th>Orders</th><th>Sales</th><th>Received</th></tr></thead><tbody id="mb"></tbody></table>
- <p style="font-size:12px;color:#4d6a70">Money received counts orders marked Paid = Yes.</p>
+ <table><thead><tr><th>Month</th><th>Orders</th><th>Sales</th><th>Received</th><th>Profit</th></tr></thead><tbody id="mb"></tbody></table>
+ <p style="font-size:12px;color:#4d6a70">Received and Profit are the amounts you typed in each order.</p>
+ <h3>All years</h3>
+ <table><thead><tr><th>Year</th><th>Orders</th><th>Sales</th><th>Received</th><th>Profit</th></tr></thead><tbody id="yb"></tbody></table>
 </div></div>
 
 <div id="p3" style="display:none"><div class="pad" style="padding-top:12px">
@@ -95,12 +101,16 @@ tr.t td{background:#F2B84B!important;font-weight:bold}
 
 <div id="sheet"><div>
  <h2 id="ft">Add order</h2>
+ <label>Order number</label><input id="on" type="number" inputmode="numeric" placeholder="Auto">
+ <div class="hint">Leave empty for automatic number, or type your diary number.</div>
  <label>Date</label><input id="d" type="date">
  <label>Customer name</label><input id="n" autocomplete="off">
  <label>Instagram</label><input id="ig" placeholder="@name" autocapitalize="none">
  <label>Item ordered</label><input id="it">
- <label>Price (Rs)</label><input id="pr" type="number" inputmode="numeric">
- <label>Paid?</label><select id="pd"><option>No</option><option>Partly</option><option>Yes</option></select>
+ <label>Price (Rs)</label><input id="pr" type="number" inputmode="numeric" oninput="priceChg()">
+ <label>Paid?</label><select id="pd" onchange="paidChg()"><option>No</option><option>Partly</option><option>Yes</option></select>
+ <label>Money received (Rs)</label><input id="rc" type="number" inputmode="numeric" placeholder="0">
+ <label>Profit (Rs)</label><input id="pf" type="number" inputmode="numeric" placeholder="0">
  <label>Delivered?</label><select id="dl"><option>No</option><option>Yes</option></select>
  <label>Notes</label><textarea id="nt" rows="2"></textarea>
  <button class="btn" onclick="saveOrder()">Save</button>
@@ -111,7 +121,7 @@ tr.t td{background:#F2B84B!important;font-weight:bold}
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithRedirect,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 var firebaseConfig={
@@ -126,43 +136,60 @@ var app=initializeApp(firebaseConfig);
 var auth=getAuth(app);
 var db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
 
-var uid=null,unsub=null,edit=null,ip=null,D={orders:[],lastBackup:null},
+var uid=null,unsub=null,edit=null,ip=null,lt=null,D={orders:[],lastBackup:null},
 MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 try{D.lastBackup=localStorage.getItem('ob.lastBackup')}catch(e){}
 
 function $(i){return document.getElementById(i)}
+function num(v){return Number(v)||0}
 function ocol(){return collection(db,'users',uid,'orders')}
 function oref(id){return doc(db,'users',uid,'orders',String(id))}
-function put(x){return setDoc(oref(x.id),x).catch(function(e){alert('Could not save this order: '+(e.code||e.message))})}
+function fail(m){return function(e){alert(m+(e.code||e.message))}}
+function put(x){return setDoc(oref(x.id),x).catch(fail('Could not save this order: '))}
+function fix(o){o.forEach(function(x){x.id=+x.id;x.price=num(x.price);x.recv=x.recv==null?(x.paid=='Yes'?x.price:0):num(x.recv);x.profit=num(x.profit);x.notes=x.notes||'';x.name=x.name||'';x.ig=x.ig||'';x.item=x.item||'';x.date=x.date||'';x.paid=x.paid||'No';x.del=x.del||'No'});return o}
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function num(v){return Number(v)||0}
 function fmt(v){return num(v).toLocaleString('en-US')}
 function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function dshow(s){var p=(s||'').split('-');return p.length<3?'':(+p[2])+' '+MN[p[1]-1]+' '+p[0].slice(2)}
+function byId(id){return D.orders.filter(function(o){return o.id==id})[0]}
+function pstat(price,recv){return recv<=0?'No':recv>=price?'Yes':'Partly'}
+function nextId(){return D.orders.reduce(function(m,o){return Math.max(m,o.id)},0)+1}
 
 /* ---------- sign in / out ---------- */
+function busy(on,msg,bad){
+ var b=$('lbtn'),m=$('lerr');
+ b.disabled=on;b.textContent=on?'Signing in… please wait':'Sign in with Google';
+ m.style.color=bad?'#a33':'#4d6a70';m.textContent=msg||'';
+ if(lt){clearTimeout(lt);lt=null}
+ if(on)lt=setTimeout(function(){busy(false,'This is taking too long. Check your internet, then tap Sign in again.',true)},60000);
+}
 async function login(){
- $('lerr').textContent='';
+ busy(true,'Choose your Google account in the small window. On slow internet this can take up to a minute.');
  var p=new GoogleAuthProvider();
  try{await signInWithPopup(auth,p)}
  catch(e){
   if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'){
-   try{await signInWithRedirect(auth,p)}catch(e2){$('lerr').textContent='Sign-in failed: '+(e2.code||e2.message)}
-  }else if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request'){
-   $('lerr').textContent='Sign-in failed: '+(e.code||e.message)}
+   busy(true,'Opening Google sign-in…');
+   try{await signInWithRedirect(auth,p)}catch(e2){busy(false,'Sign-in failed: '+(e2.code||e2.message),true)}
+  }else if(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request'){
+   busy(false,'The sign-in window was closed. Tap Sign in and finish choosing your account.',true)
+  }else{
+   busy(false,'Sign-in failed: '+(e.code||e.message),true)}
  }
 }
+getRedirectResult(auth).catch(function(e){busy(false,'Sign-in failed: '+(e.code||e.message),true)});
 function logout(){if(confirm('Sign out? Your orders stay safe online.'))signOut(auth)}
 
 onAuthStateChanged(auth,function(u){
  $('boot').style.display='none';
+ if(lt){clearTimeout(lt);lt=null}
  if(u){
   uid=u.uid;
   $('who').textContent='Signed in as '+(u.email||'');
-  $('login').style.display='none';$('app').style.display='block';
+  $('loginbox').style.display='none';$('app').style.display='block';
   if(unsub)unsub();
   unsub=onSnapshot(ocol(),function(s){
-   D.orders=s.docs.map(function(d){return d.data()});
+   D.orders=fix(s.docs.map(function(d){return d.data()}));
    $('st').textContent=s.metadata.hasPendingWrites?'⏳ Syncing…':'☁ Saved online';
    list();
   },function(e){
@@ -172,36 +199,57 @@ onAuthStateChanged(auth,function(u){
  }else{
   uid=null;if(unsub){unsub();unsub=null}
   D.orders=[];
-  $('app').style.display='none';$('login').style.display='flex';
+  $('lbtn').disabled=false;$('lbtn').textContent='Sign in with Google';
+  $('app').style.display='none';$('loginbox').style.display='flex';
  }
 });
 
 /* ---------- screens ---------- */
 function tab(n){for(var i=1;i<4;i++){$('p'+i).style.display=i==n?'block':'none';$('t'+i).className=i==n?'on':''}
  if(n==2)monthly();if(n==3)$('lb').textContent=D.lastBackup?'Last backup file: '+dshow(D.lastBackup):'No backup file saved yet (optional).'}
-function cards(){var o=D.orders,t=0,r=0,w=0;o.forEach(function(x){t+=num(x.price);if(x.paid=='Yes')r+=num(x.price);if(x.del=='No')w++});
- $('c1').textContent=o.length;$('c2').textContent=fmt(t);$('c3').textContent=fmt(r);$('c4').textContent=fmt(t-r);$('c5').textContent=w}
-function list(){var q=$('q').value.toLowerCase(),o=D.orders.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:b.id-a.id}),h='';
- o=o.filter(function(x){return((x.name||'')+' '+(x.ig||'')+' '+(x.item||'')).toLowerCase().indexOf(q)>-1});
- o.forEach(function(x){h+='<div class="o" onclick="openForm('+x.id+')"><div class="r"><div><div class="n">'+esc(x.name||'(no name)')+'</div><div class="s">#'+x.id+' &middot; '+dshow(x.date)+(x.ig?' &middot; '+esc(x.ig):'')+'</div><div class="s">'+esc(x.item)+'</div></div><div class="p">Rs '+fmt(x.price)+'</div></div><div class="chips"><button class="chip '+x.paid+'" onclick="cyc(event,'+x.id+',\'paid\')">Paid: '+x.paid+'</button><button class="chip '+x.del+'" onclick="cyc(event,'+x.id+',\'del\')">Delivered: '+x.del+'</button></div></div>'});
- $('list').innerHTML=h||'<div class="empty">'+(D.orders.length?'No match.':'No orders yet. Tap "+ Add order".')+'</div>';cards()}
-function cyc(e,id,f){e.stopPropagation();var x=D.orders.filter(function(o){return o.id==id})[0];if(!x)return;
- var c=f=='paid'?['No','Partly','Yes']:['No','Yes'];x[f]=c[(c.indexOf(x[f])+1)%c.length];put(x);list()}
-function openForm(id){edit=id||null;var x=id?D.orders.filter(function(o){return o.id==id})[0]:{date:today(),name:'',ig:'',item:'',price:'',paid:'No',del:'No',notes:''};
- $('ft').textContent=id?'Edit order #'+id:'Add order';$('d').value=x.date;$('n').value=x.name;$('ig').value=x.ig;$('it').value=x.item;$('pr').value=x.price;$('pd').value=x.paid;$('dl').value=x.del;$('nt').value=x.notes||'';
+function cards(){var o=D.orders,t=0,r=0,c=0,p=0,w=0;o.forEach(function(x){t+=x.price;r+=x.recv;c+=Math.max(0,x.price-x.recv);p+=x.profit;if(x.del=='No')w++});
+ $('c1').textContent=o.length;$('c1b').textContent=o.length?'Last order #'+o.reduce(function(m,x){return Math.max(m,x.id)},0):'';$('c2').textContent=fmt(t);$('c3').textContent=fmt(r);$('c4').textContent=fmt(c);$('c6').textContent=fmt(p);$('c5').textContent=w}
+function list(){var q=$('q').value.toLowerCase().replace(/^#/,''),o=D.orders.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:b.id-a.id}),h='';
+ o=o.filter(function(x){return(x.id+' '+x.name+' '+x.ig+' '+x.item+' '+x.notes).toLowerCase().indexOf(q)>-1});
+ o.forEach(function(x){h+='<div class="o" onclick="openForm('+x.id+')"><div class="r"><div><div class="n">'+esc(x.name||'(no name)')+'</div><div class="s">#'+x.id+' &middot; '+dshow(x.date)+(x.ig?' &middot; '+esc(x.ig):'')+'</div><div class="s">'+esc(x.item)+'</div></div><div class="p">Rs '+fmt(x.price)+'</div></div><div class="m">Received: Rs '+fmt(x.recv)+' &middot; Profit: <b>Rs '+fmt(x.profit)+'</b></div><div class="chips"><button class="chip '+x.paid+'" onclick="cyc(event,'+x.id+',\'paid\')">Paid: '+x.paid+'</button><button class="chip '+x.del+'" onclick="cyc(event,'+x.id+',\'del\')">Delivered: '+x.del+'</button></div></div>'});
+ $('cnt').textContent='Showing '+o.length+' of '+D.orders.length+' orders';$('olist').innerHTML=h||'<div class="empty">'+(D.orders.length?'No match.':'No orders yet. Tap "+ Add order".')+'</div>';cards()}
+function cyc(e,id,f){e.stopPropagation();var x=byId(id);if(!x)return;
+ if(f=='del'){var n=x.del=='Yes'?'No':'Yes';if(!confirm('Order #'+id+': mark Delivered = '+n+'?'))return;x.del=n}
+ else{var n=x.paid=='No'?'Partly':x.paid=='Partly'?'Yes':'No';
+  if(n=='Partly'){var a=prompt('Order #'+id+': how much money received so far (Rs)?',x.recv||'');if(a===null)return;x.recv=num(a)}
+  else{if(!confirm('Order #'+id+': mark Paid = '+n+'?'))return;x.recv=n=='Yes'?x.price:0}
+  x.paid=pstat(x.price,x.recv)}
+ put(x);list()}
+function priceChg(){if($('pd').value=='Yes')$('rc').value=$('pr').value}
+function paidChg(){var v=$('pd').value;if(v=='Yes')$('rc').value=$('pr').value;else if(v=='No')$('rc').value=0;else{$('rc').value='';$('rc').focus()}}
+function openForm(id){edit=id||null;var x=id?byId(id):{id:'',date:today(),name:'',ig:'',item:'',price:'',paid:'No',del:'No',notes:'',recv:'',profit:''};
+ if(!x)return;
+ $('ft').textContent=id?'Edit order #'+id:'Add order';$('on').value=x.id;$('on').placeholder='Auto ('+nextId()+')';
+ $('d').value=x.date;$('n').value=x.name;$('ig').value=x.ig;$('it').value=x.item;$('pr').value=x.price;$('pd').value=x.paid;$('rc').value=x.recv;$('pf').value=x.profit;$('dl').value=x.del;$('nt').value=x.notes||'';
  $('del').style.display=id?'block':'none';$('sheet').style.display='block';$('sheet').scrollTop=0}
 function closeForm(){$('sheet').style.display='none'}
 function saveOrder(){if(!$('d').value){alert('Please pick a date.');return}
  if(!$('n').value.trim()&&!$('it').value.trim()){alert('Please type a customer name or item.');return}
- var v={date:$('d').value,name:$('n').value.trim(),ig:$('ig').value.trim(),item:$('it').value.trim(),price:num($('pr').value),paid:$('pd').value,del:$('dl').value,notes:$('nt').value.trim()};
- if(edit){var x=D.orders.filter(function(o){return o.id==edit})[0];for(var k in v)x[k]=v[k];put(x)}
- else{v.id=D.orders.reduce(function(m,o){return Math.max(m,o.id)},0)+1;put(v)}
+ var x=edit?byId(edit):null,on=$('on').value.trim(),id;
+ if(on===''){id=x?x.id:nextId()}
+ else{id=parseInt(on,10);if(!(id>0)){alert('Order number must be 1 or more.');return}
+  if(D.orders.some(function(o){return o.id==id&&o!==x})){alert('Order #'+id+' already exists. Please use a different number.');return}}
+ var price=num($('pr').value),rc=$('rc').value.trim(),pd=$('pd').value;
+ if(rc===''){rc=pd=='Yes'?price:0}rc=num(rc);
+ var v={id:id,date:$('d').value,name:$('n').value.trim(),ig:$('ig').value.trim(),item:$('it').value.trim(),price:price,recv:rc,profit:num($('pf').value),paid:pstat(price,rc),del:$('dl').value,notes:$('nt').value.trim()};
+ var oldId=x?x.id:null;
+ if(x){for(var k in v)x[k]=v[k]}else D.orders.push(v);
+ if(oldId!==null&&oldId!==id){var b=writeBatch(db);b.delete(oref(oldId));b.set(oref(id),v);b.commit().catch(fail('Could not save this order: '))}
+ else put(v);
  closeForm();list()}
-function delOrder(){if(confirm('Delete this order? This cannot be undone.')){var id=edit;deleteDoc(oref(id)).catch(function(e){alert('Could not delete: '+(e.code||e.message))});closeForm()}}
-function monthly(){var y=num($('yr').value),h='',T=[0,0,0];
- for(var m=0;m<12;m++){var c=0,s=0,r=0;D.orders.forEach(function(x){var p=x.date.split('-');if(+p[0]==y&&+p[1]==m+1){c++;s+=num(x.price);if(x.paid=='Yes')r+=num(x.price)}});
-  T[0]+=c;T[1]+=s;T[2]+=r;h+='<tr><td>'+MN[m]+'</td><td>'+c+'</td><td>'+fmt(s)+'</td><td>'+fmt(r)+'</td></tr>'}
- $('mb').innerHTML=h+'<tr class="t"><td>Year total</td><td>'+T[0]+'</td><td>'+fmt(T[1])+'</td><td>'+fmt(T[2])+'</td></tr>'}
+function delOrder(){if(confirm('Delete this order? This cannot be undone.')){var id=edit;D.orders=D.orders.filter(function(o){return o.id!=id});deleteDoc(oref(id)).catch(fail('Could not delete: '));closeForm();list()}}
+function row(l,a){return'<tr><td>'+l+'</td><td>'+a[0]+'</td><td>'+fmt(a[1])+'</td><td>'+fmt(a[2])+'</td><td>'+fmt(a[3])+'</td></tr>'}
+function monthly(){var y=num($('yr').value),h='',T=[0,0,0,0],Y={};
+ for(var m=0;m<12;m++){var a=[0,0,0,0];D.orders.forEach(function(x){var p=x.date.split('-');if(+p[0]==y&&+p[1]==m+1){a[0]++;a[1]+=x.price;a[2]+=x.recv;a[3]+=x.profit}});
+  for(var i=0;i<4;i++)T[i]+=a[i];h+=row(MN[m],a)}
+ $('mb').innerHTML=h+row('Year total',T).replace('<tr>','<tr class="t">');
+ D.orders.forEach(function(x){var yy=x.date.split('-')[0];var a=Y[yy]=Y[yy]||[0,0,0,0];a[0]++;a[1]+=x.price;a[2]+=x.recv;a[3]+=x.profit});
+ var ys=Object.keys(Y).sort().reverse();$('yb').innerHTML=ys.length?ys.map(function(k){return row(k,Y[k])}).join('')+row('All time',(function(){var a=[0,0,0,0];ys.forEach(function(k){for(var i=0;i<4;i++)a[i]+=Y[k][i]});return a})()).replace('<tr>','<tr class="t">'):'<tr><td colspan="5" style="text-align:center">No orders yet</td></tr>'}
 
 /* ---------- backup, restore, excel ---------- */
 function dlFile(name,text,type){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
@@ -210,7 +258,7 @@ function backup(){D.lastBackup=today();try{localStorage.setItem('ob.lastBackup',
  $('lb').textContent='Last backup file: '+dshow(D.lastBackup)}
 function restore(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();
  r.onload=async function(){
-  var o;try{o=JSON.parse(r.result);if(!Array.isArray(o.orders))throw 0}catch(e){alert('This is not an Order Book backup file.');inp.value='';return}
+  var o;try{o=JSON.parse(r.result);if(!Array.isArray(o.orders))throw 0;fix(o.orders)}catch(e){alert('This is not an Order Book backup file.');inp.value='';return}
   if(confirm('Load '+o.orders.length+' orders from this file? Orders with the same number will be replaced.')){
    try{for(var i=0;i<o.orders.length;i+=400){var b=writeBatch(db);o.orders.slice(i,i+400).forEach(function(x){b.set(oref(x.id),x)});await b.commit()}
     alert('Done. '+o.orders.length+' orders loaded.')}
@@ -218,8 +266,8 @@ function restore(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();
   }
   inp.value=''};
  r.readAsText(f)}
-function csv(){var q=function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'},rows=[['Order #','Date','Month','Customer name','Instagram','Item ordered','Price (Rs)','Paid?','Delivered?','Notes']];
- D.orders.slice().sort(function(a,b){return a.id-b.id}).forEach(function(x){var p=x.date.split('-');rows.push([x.id,dshow(x.date),MN[p[1]-1]+' '+p[0].slice(2),x.name,x.ig,x.item,x.price,x.paid,x.del,x.notes])});
+function csv(){var q=function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'},rows=[['Order #','Date','Month','Customer name','Instagram','Item ordered','Price (Rs)','Paid?','Money received (Rs)','Profit (Rs)','Delivered?','Notes']];
+ D.orders.slice().sort(function(a,b){return a.id-b.id}).forEach(function(x){var p=x.date.split('-');rows.push([x.id,dshow(x.date),MN[p[1]-1]+' '+p[0].slice(2),x.name,x.ig,x.item,x.price,x.paid,x.recv,x.profit,x.del,x.notes])});
  dlFile('Order-Book-'+today()+'.csv','\ufeff'+rows.map(function(r){return r.map(q).join(',')}).join('\r\n'),'text/csv')}
 
 /* ---------- install as app ---------- */
@@ -229,6 +277,6 @@ function installApp(){if(ip){ip.prompt();ip=null;$('inst').style.display='none'}
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
 
 /* ---------- make functions reachable from the buttons ---------- */
-Object.assign(window,{login:login,logout:logout,tab:tab,list:list,cyc:cyc,openForm:openForm,closeForm:closeForm,saveOrder:saveOrder,delOrder:delOrder,monthly:monthly,backup:backup,restore:restore,csv:csv,installApp:installApp});
+Object.assign(window,{login:login,logout:logout,tab:tab,list:list,cyc:cyc,openForm:openForm,closeForm:closeForm,saveOrder:saveOrder,delOrder:delOrder,monthly:monthly,backup:backup,restore:restore,csv:csv,installApp:installApp,priceChg:priceChg,paidChg:paidChg});
 $('yr').value=new Date().getFullYear();
 </script></body></html>
